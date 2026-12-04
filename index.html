@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicMesh — Open Agentic Web Campus &amp; Climate Hub</title>
+  <meta name="description" content="100% static browser-native Open Agentic Web multi-agent network for low-carbon campus mobility, ADA step-free accessibility, microclimate advisories, and federated peer discovery.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='14' fill='%23109E6B'/%3E%3Ccircle cx='32' cy='20' r='7' fill='%23fff'/%3E%3Ccircle cx='18' cy='44' r='6' fill='%23AEEBE0'/%3E%3Ccircle cx='46' cy='44' r='6' fill='%23AEEBE0'/%3E%3C/svg%3E">
+  <!-- Standard Open Agentic Web Discovery Links -->
+  <link rel="agent-network" type="application/json" href="./agent-network.json">
+  <link rel="agent-network-well-known" type="application/json" href="./.well-known/agent-network.json">
+  <link rel="agent-links" type="application/json" href="./links.json">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="3" y="3" width="58" height="58" rx="14" fill="#109E6B" stroke="#96E8C7" stroke-width="2.5"/>
+        <circle cx="32" cy="18" r="6" fill="#FFFFFF"/>
+        <circle cx="17" cy="44" r="5.5" fill="#AEEBE0"/>
+        <circle cx="47" cy="44" r="5.5" fill="#AEEBE0"/>
+        <circle cx="32" cy="36" r="5" fill="#FFE082"/>
+        <path d="M32 24 L32 31 M28 38 L21 42 M36 38 L43 42 M20 40 L29 22 M44 40 L35 22" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>CivicMesh Open-Agentic Campus &amp; Climate Hub</h1>
+        <p>100% Static Browser-Native Multi-Agent Network · Worldwide Agentic Web + WebMCP + NANDA Peer Discovery</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <span class="pill pill-green" id="specStatusBadge">SPEC VALIDATING...</span>
+      <span class="pill pill-dark" id="execModeBadge">Mode: Zero-Key Local Engine</span>
+      <button class="btn btn-outline" id="openByokBtn" type="button">BYOK LLM Settings</button>
+      <button class="btn btn-light" id="exportSpecBtn" type="button">Export agent-network.json</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Column: Human + Agent Query Orchestrator & Live Trace -->
+    <section class="stack">
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">Cooperative Multi-Agent Mission Console (Front Agent: TriageOrchestrator)</h2>
+          <span class="pill pill-teal">Zero Proprietary Backend</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="originSelect">Campus Origin</label>
+            <select id="originSelect">
+              <option value="North Gate" selected>North Gate</option>
+              <option value="South Dorms">South Dorms</option>
+              <option value="Engineering Lab">Engineering Lab</option>
+              <option value="Central Library">Central Library</option>
+              <option value="Student Union">Student Union</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="destSelect">Campus Destination</label>
+            <select id="destSelect">
+              <option value="Engineering Lab" selected>Engineering Lab</option>
+              <option value="Central Library">Central Library</option>
+              <option value="Student Union">Student Union</option>
+              <option value="North Gate">North Gate</option>
+              <option value="South Dorms">South Dorms</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="profileSelect">Mobility &amp; Accessibility Profile</label>
+            <select id="profileSelect">
+              <option value="wheelchair" selected>Wheelchair / Step-Free (ADA)</option>
+              <option value="low-exertion">Low-Exertion Electric Shuttle</option>
+              <option value="cycling">Low-Carbon Campus Cycling</option>
+              <option value="standard">Shaded Pedestrian Walk</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="quick-chips">
+          <button class="chip" type="button" data-q="Plan a wheelchair step-free shaded route and check metro transit peer transfer.">Wheelchair + Metro Peer</button>
+          <button class="chip" type="button" data-q="Find the coolest low-carbon shaded route with AQI microclimate shelter advisory.">Heat/AQI Shaded Route</button>
+          <button class="chip" type="button" data-q="Route for student alice@campus.edu phone +86 158-3753-2983 ID SID-20260412 to library with bus peer.">Test sly_data PII Guard</button>
+        </div>
+
+        <form id="missionForm" style="display:flex; gap:10px; align-items:stretch;">
+          <input class="field" style="flex:1; border:1px solid #BFD4D0; border-radius:7px; padding:9px 12px; font-size:13.5px;" id="queryInput" type="text"
+            value="Plan a wheelchair step-free shaded route and check metro transit peer transfer."
+            aria-label="Natural language mission query">
+          <button class="btn btn-primary" type="submit" id="runMissionBtn">Run Agent Network</button>
+        </form>
+
+        <div class="kpi-strip">
+          <div class="kpi">
+            <div class="label">CO2 Saved vs Car</div>
+            <div class="val" id="kpiCo2">--</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Canopy Shade</div>
+            <div class="val" id="kpiShade">--</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Zone AQI</div>
+            <div class="val" id="kpiAqi">--</div>
+          </div>
+          <div class="kpi">
+            <div class="label">ADA Max Slope</div>
+            <div class="val" id="kpiSlope">--</div>
+          </div>
+        </div>
+
+        <div class="summary-box" id="missionSummary">Initializing browser-native agent network...</div>
+        <ul class="rec-list" id="recommendationsList"></ul>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h3 class="card-title">Live Multi-Agent Collaboration &amp; sly_data Privacy Trace</h3>
+          <span class="pill pill-amber" id="privacyBadge">sly_data Guard Active</span>
+        </div>
+        <div class="trace-list" id="traceList"></div>
+      </article>
+    </section>
+
+    <!-- Right Column: Machine-Readable Spec Inspector, WebMCP Registry & Peer Discovery -->
+    <aside class="stack">
+      <article class="card">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="spec" id="tabBtnSpec" type="button">Spec Validator</button>
+          <button class="tab" data-tab="webmcp" id="tabBtnWebmcp" type="button">WebMCP Tools (4)</button>
+          <button class="tab" data-tab="peers" id="tabBtnPeers" type="button">Peer Discovery (3)</button>
+        </div>
+
+        <!-- Tab 1: Spec Validator -->
+        <div class="tab-panel active" id="panel-spec">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="mono" style="font-weight:700; color:#075951;">GET /agent-network.json &amp; /.well-known/agent-network.json</span>
+            <button class="btn btn-soft" id="revalidateBtn" type="button">Re-Validate Spec</button>
+          </div>
+          <div id="validatorBanner" style="font-size:12.5px; font-weight:700; margin-bottom:10px; color:#066341;"></div>
+          <div class="code-view" id="specJsonView">Loading agent-network.json...</div>
+        </div>
+
+        <!-- Tab 2: WebMCP Tools -->
+        <div class="tab-panel" id="panel-webmcp">
+          <p style="margin:0 0 10px; font-size:12.5px; color:#3A524E;">
+            Browser-native tools registered via <span class="mono">webmcp/0.2</span> (<span class="mono">navigator.modelContext</span> bridge). Invoke any tool directly below:
+          </p>
+          <div id="webmcpToolList"></div>
+        </div>
+
+        <!-- Tab 3: Cross-Origin Peer Discovery -->
+        <div class="tab-panel" id="panel-peers">
+          <p style="margin:0 0 10px; font-size:12.5px; color:#3A524E;">
+            Federated peer agent networks declared in <span class="mono">/links.json</span>. Probe any peer card with automatic <span class="mono">sly_data</span> redaction:
+          </p>
+          <div id="peerList"></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h3 class="card-title">Agent Graph Topology (4 Cooperative Nodes)</h3>
+          <span class="pill pill-indigo">Open Agentic Web 1.0</span>
+        </div>
+        <svg width="100%" height="190" viewBox="0 0 540 190" role="img" aria-label="CivicMesh 4-Agent Topology">
+          <rect x="0" y="0" width="540" height="190" rx="8" fill="#0D2220"/>
+          <path d="M270 56 L100 120 M270 56 L270 120 M270 56 L440 120" stroke="#2AD1A3" stroke-width="2.2" stroke-dasharray="5 3"/>
+          <rect x="165" y="16" width="210" height="42" rx="8" fill="#0D7A6F" stroke="#96E8C7" stroke-width="1.6"/>
+          <text x="270" y="34" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="800">TriageOrchestrator</text>
+          <text x="270" y="49" text-anchor="middle" fill="#AEEBE0" font-size="10">Front Agent · sly_data Guard</text>
+
+          <rect x="18" y="120" width="160" height="50" rx="8" fill="#133D38" stroke="#2AD1A3" stroke-width="1.4"/>
+          <text x="98" y="142" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">ClimateRouteAgent</text>
+          <text x="98" y="158" text-anchor="middle" fill="#96E8C7" font-size="10">CO2 + Canopy + AQI</text>
+
+          <rect x="190" y="120" width="160" height="50" rx="8" fill="#133D38" stroke="#60D394" stroke-width="1.4"/>
+          <text x="270" y="142" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">CampusAccessibility</text>
+          <text x="270" y="158" text-anchor="middle" fill="#96E8C7" font-size="10">ADA 1:12 + Lifts</text>
+
+          <rect x="362" y="120" width="160" height="50" rx="8" fill="#1E2559" stroke="#8E9AFF" stroke-width="1.4"/>
+          <text x="442" y="142" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">PeerDiscoveryBridge</text>
+          <text x="442" y="158" text-anchor="middle" fill="#C6CBFF" font-size="10">links.json · NANDA</text>
+        </svg>
+      </article>
+    </aside>
+  </main>
+
+  <!-- BYOK Configuration Modal -->
+  <div class="modal-backdrop" id="byokModal" role="dialog" aria-modal="true" aria-labelledby="byokModalTitle">
+    <div class="modal">
+      <div class="card-head">
+        <h3 class="card-title" id="byokModalTitle">Bring Your Own Key (BYOK) LLM Settings</h3>
+        <button class="btn btn-soft" id="closeByokBtn" type="button">Close</button>
+      </div>
+      <p style="font-size:12.5px; color:#3A524E; margin-top:0;">
+        CivicMesh runs 100% client-side with zero proprietary backend. Leave the key empty to run the <strong>Zero-Key Deterministic Local Engine</strong>, or supply your own provider key (kept strictly in browser memory — never sent to CivicMesh servers).
+      </p>
+      <div class="stack" style="gap:10px;">
+        <div class="field">
+          <label for="byokProvider">LLM Provider</label>
+          <select id="byokProvider">
+            <option value="openai">OpenAI (Chat Completions)</option>
+            <option value="anthropic">Anthropic (Messages CORS Direct)</option>
+            <option value="gemini">Google Gemini (generateContent)</option>
+            <option value="openrouter">OpenRouter (Unified Gateway)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="byokModel">Model Identifier</label>
+          <input id="byokModel" type="text" value="gpt-4o-mini">
+        </div>
+        <div class="field">
+          <label for="byokKey">API Key (Memory-Only, Optional)</label>
+          <input id="byokKey" type="password" placeholder="Leave blank for Zero-Key Local Engine">
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:6px;">
+          <button class="btn btn-soft" id="clearByokBtn" type="button">Use Zero-Key Local Mode</button>
+          <button class="btn btn-indigo" id="saveByokBtn" type="button">Apply BYOK Config</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    CivicMesh v1.2.0 · Open Agentic Web Challenge (Cognizant AI Lab × MIT Media Lab NANDA × Mozilla × AWS) · Builder: Jiarui Liu (Kunming University of Science and Technology) · Static HTTPS/CORS Ready
+  </footer>
+
+  <script type="module">
+    import { CivicMeshRuntime, validateAgentNetworkSpec, escapeHtml } from "./runtime.js";
+
+    let runtime = null;
+    let loadedSpec = null;
+    let loadedLinks = null;
+
+    async function boot() {
+      const [specResp, linksResp] = await Promise.all([
+        fetch("./agent-network.json"),
+        fetch("./links.json")
+      ]);
+      loadedSpec = await specResp.json();
+      loadedLinks = await linksResp.json();
+      runtime = new CivicMeshRuntime(loadedSpec, loadedLinks);
+
+      renderSpecValidation();
+      renderWebMcpTools();
+      renderPeerList();
+      await runCurrentMission();
+    }
+
+    function renderSpecValidation() {
+      const val = validateAgentNetworkSpec(loadedSpec);
+      const badge = document.getElementById("specStatusBadge");
+      const banner = document.getElementById("validatorBanner");
+      if (val.valid) {
+        badge.textContent = `SPEC VALID · ${val.metrics.agentCount} Agents · ${val.metrics.toolCount} WebMCP`;
+        banner.style.color = "#066341";
+        banner.textContent = `PASS: Valid Worldwide Agentic Web v${loadedSpec.schema_version} manifest (${val.metrics.agentCount} agents, ${val.metrics.toolCount} tools, ${val.metrics.byokProviders} BYOK providers, sly_data enabled).`;
+      } else {
+        badge.textContent = `SPEC ERRORS (${val.errors.length})`;
+        banner.style.color = "#CC2936";
+        banner.textContent = "FAIL: " + val.errors.join(" | ");
+      }
+      document.getElementById("specJsonView").textContent = JSON.stringify(loadedSpec, null, 2);
+    }
+
+    function renderWebMcpTools() {
+      const container = document.getElementById("webmcpToolList");
+      container.innerHTML = (loadedSpec.webmcp_tools || []).map((t, idx) => `
+        <div class="tool-card">
+          <div class="tool-head">
+            <strong class="mono" style="color:#075951;">${escapeHtml(t.name)}</strong>
+            <button class="btn btn-soft" type="button" data-invoke-tool="${escapeHtml(t.name)}" data-out-id="tool-out-${idx}">Test Invoke</button>
+          </div>
+          <div style="font-size:12px; color:#3A524E; margin-top:4px;">${escapeHtml(t.description)}</div>
+          <div class="tool-out" id="tool-out-${idx}"></div>
+        </div>
+      `).join("");
+
+      container.querySelectorAll("[data-invoke-tool]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const name = btn.getAttribute("data-invoke-tool");
+          const outEl = document.getElementById(btn.getAttribute("data-out-id"));
+          const origin = document.getElementById("originSelect").value;
+          const destination = document.getElementById("destSelect").value;
+          const args = name === "assess_microclimate_advisory"
+            ? { zone: "West Academic" }
+            : name === "probe_peer_agent_network"
+              ? { peerUrl: "nanda-campus-commons", liveFetch: false }
+              : { origin, destination };
+          const res = await runtime.webmcp.invoke(name, args);
+          outEl.textContent = JSON.stringify(res, null, 2);
+          outEl.classList.add("visible");
+        });
+      });
+    }
+
+    function renderPeerList() {
+      const container = document.getElementById("peerList");
+      container.innerHTML = (loadedLinks.peers || []).map((p, idx) => `
+        <div class="peer-card">
+          <div class="tool-head">
+            <strong>${escapeHtml(p.name)}</strong>
+            <button class="btn btn-indigo" type="button" data-probe-peer="${escapeHtml(p.peer_id)}" data-peer-out="peer-out-${idx}">Probe Peer</button>
+          </div>
+          <div class="mono" style="color:#607A75; margin-top:3px;">${escapeHtml(p.manifest_url)}</div>
+          <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="pill pill-indigo">${escapeHtml(p.trust_tier)}</span>
+            ${(p.capabilities || []).map(c => `<span class="pill pill-teal">${escapeHtml(c)}</span>`).join("")}
+          </div>
+          <div class="tool-out" id="peer-out-${idx}"></div>
+        </div>
+      `).join("");
+
+      container.querySelectorAll("[data-probe-peer]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const peerId = btn.getAttribute("data-probe-peer");
+          const outEl = document.getElementById(btn.getAttribute("data-peer-out"));
+          const res = await runtime.webmcp.invoke("probe_peer_agent_network", { peerUrl: peerId, liveFetch: false });
+          outEl.textContent = JSON.stringify(res.result, null, 2);
+          outEl.classList.add("visible");
+        });
+      });
+    }
+
+    async function runCurrentMission() {
+      if (!runtime) return;
+      const origin = document.getElementById("originSelect").value;
+      const destination = document.getElementById("destSelect").value;
+      const mobilityProfile = document.getElementById("profileSelect").value;
+      const query = document.getElementById("queryInput").value.trim() || "Plan low-carbon accessible campus route";
+
+      const res = await runtime.orchestrate({
+        query,
+        origin,
+        destination,
+        mobilityProfile,
+        peerId: "metro-transit-open-agents"
+      });
+
+      document.getElementById("kpiCo2").textContent = res.results.climate.route.co2SavedGrams + " g";
+      document.getElementById("kpiShade").textContent = res.results.climate.route.shadeCoveragePct + "%";
+      document.getElementById("kpiAqi").textContent = String(res.results.climate.microclimate.aqi);
+      document.getElementById("kpiSlope").textContent = res.results.accessibility
+        ? res.results.accessibility.maxSlopeRatio
+        : "N/A";
+
+      document.getElementById("missionSummary").textContent = res.summary;
+      document.getElementById("recommendationsList").innerHTML = res.recommendations
+        .map(r => `<li>${escapeHtml(r)}</li>`).join("");
+
+      const pBadge = document.getElementById("privacyBadge");
+      pBadge.textContent = res.slyDataRedacted
+        ? `sly_data Redacted (${res.redactions.map(x => x.type).join(", ")})`
+        : "sly_data Guard: 0 PII Exposed";
+
+      document.getElementById("traceList").innerHTML = res.trace.map(t => {
+        const cls = t.agent === "PeerDiscoveryBridge" ? "trace-step peer" : t.action.includes("SLY_DATA") ? "trace-step privacy" : "trace-step";
+        return `
+          <div class="${cls}">
+            <div class="trace-top">
+              <span class="trace-agent">Step ${t.step} · ${escapeHtml(t.agent)}</span>
+              <span class="mono" style="color:#075951; font-weight:700;">${escapeHtml(t.action)}</span>
+            </div>
+            <div style="font-size:12.5px; color:#3A524E; margin-top:4px;">${escapeHtml(t.detail)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Event bindings
+    document.getElementById("missionForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await runCurrentMission();
+    });
+    ["originSelect", "destSelect", "profileSelect"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => runCurrentMission());
+    });
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.getElementById("queryInput").value = chip.getAttribute("data-q");
+        runCurrentMission();
+      });
+    });
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById("panel-" + tab.getAttribute("data-tab")).classList.add("active");
+      });
+    });
+
+    document.getElementById("revalidateBtn").addEventListener("click", renderSpecValidation);
+
+    document.getElementById("exportSpecBtn").addEventListener("click", () => {
+      if (!loadedSpec) return;
+      const blob = new Blob([JSON.stringify(loadedSpec, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "agent-network.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    });
+
+    // BYOK Modal Controls
+    const modal = document.getElementById("byokModal");
+    const providerDefaults = {
+      openai: "gpt-4o-mini",
+      anthropic: "claude-3-5-haiku-latest",
+      gemini: "gemini-2.0-flash",
+      openrouter: "openai/gpt-4o-mini"
+    };
+    document.getElementById("openByokBtn").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("closeByokBtn").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("byokProvider").addEventListener("change", (e) => {
+      document.getElementById("byokModel").value = providerDefaults[e.target.value] || "gpt-4o-mini";
+    });
+    document.getElementById("saveByokBtn").addEventListener("click", () => {
+      const cfg = runtime.setByokConfig({
+        provider: document.getElementById("byokProvider").value,
+        model: document.getElementById("byokModel").value,
+        apiKey: document.getElementById("byokKey").value,
+        enabled: true
+      });
+      document.getElementById("execModeBadge").textContent = "Mode: " + cfg.mode;
+      modal.classList.remove("open");
+    });
+    document.getElementById("clearByokBtn").addEventListener("click", () => {
+      document.getElementById("byokKey").value = "";
+      const cfg = runtime.setByokConfig({ provider: "openai", model: "gpt-4o-mini", apiKey: "", enabled: false });
+      document.getElementById("execModeBadge").textContent = "Mode: Zero-Key Local Engine";
+      modal.classList.remove("open");
+    });
+
+    boot();
+  </script>
+</body>
+</html>

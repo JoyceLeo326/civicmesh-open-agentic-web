@@ -1,0 +1,210 @@
+{
+  "$schema": "https://cognizant-ai-labs.github.io/agentic-web/schemas/agent-network.v1.json",
+  "schema_version": "1.2.0",
+  "network_id": "civicmesh-campus-climate-hub",
+  "name": "CivicMesh Open-Agentic Campus & Climate Hub",
+  "description": "100% static browser-native cooperative multi-agent network delivering low-carbon campus mobility, wheelchair/step-free accessibility routing, microclimate heat/AQI advisories, and federated cross-origin peer discovery under the Worldwide Agentic Web specification.",
+  "license": "MIT",
+  "author": {
+    "name": "Jiarui Liu",
+    "affiliation": "Kunming University of Science and Technology",
+    "email": "jrleo326@gmail.com"
+  },
+  "discovery": {
+    "canonical_manifest": "/agent-network.json",
+    "well_known_mirror": "/.well-known/agent-network.json",
+    "peer_links": "/links.json",
+    "cors_policy": "Access-Control-Allow-Origin: *",
+    "protocols": ["open-agentic-web/1.0", "webmcp/0.2", "nanda-peer-card/1.0"]
+  },
+  "execution_model": {
+    "runtime": "browser-native-esm",
+    "proprietary_backend": false,
+    "llm_mode": "byok-with-deterministic-fallback",
+    "supported_byok_providers": ["openai", "anthropic", "gemini", "openrouter"],
+    "zero_key_offline_capable": true
+  },
+  "privacy_policy": {
+    "sly_data_enabled": true,
+    "redact_before_peer_hop": ["email", "phone", "student_id", "precise_gps", "api_key"],
+    "client_key_storage": "memory-only-by-default"
+  },
+  "front_agent": "TriageOrchestrator",
+  "agents": [
+    {
+      "id": "TriageOrchestrator",
+      "role": "Front-Door Multi-Agent Coordinator",
+      "is_front_agent": true,
+      "instructions": "Decompose incoming human or remote-agent civic queries into climate mobility, campus accessibility, and federated peer sub-tasks. Route to specialist agents, enforce sly_data redaction before external hops, and synthesize an evidence-backed response.",
+      "capabilities": ["intent-decomposition", "multi-agent-routing", "sly-data-guard", "trace-synthesis"],
+      "delegates_to": ["ClimateRouteAgent", "CampusAccessibilityAgent", "PeerDiscoveryBridge"],
+      "tools": [],
+      "input_schema": {
+        "type": "object",
+        "required": ["query"],
+        "properties": {
+          "query": { "type": "string", "minLength": 2, "maxLength": 1200 },
+          "origin": { "type": "string" },
+          "destination": { "type": "string" },
+          "mobilityProfile": { "type": "string", "enum": ["standard", "wheelchair", "low-exertion", "cycling"] }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["summary", "recommendations", "trace", "slyDataRedacted"],
+        "properties": {
+          "summary": { "type": "string" },
+          "recommendations": { "type": "array" },
+          "trace": { "type": "array" },
+          "slyDataRedacted": { "type": "boolean" }
+        }
+      }
+    },
+    {
+      "id": "ClimateRouteAgent",
+      "role": "Low-Carbon Mobility & Microclimate Advisory Specialist",
+      "is_front_agent": false,
+      "instructions": "Compute shaded, low-emission campus transit and walking routes, estimate CO2 savings versus rideshare baselines, and evaluate local heat-index/AQI advisories using WebMCP tools.",
+      "capabilities": ["carbon-accounting", "shade-routing", "microclimate-advisory"],
+      "delegates_to": [],
+      "tools": ["compute_low_carbon_route", "assess_microclimate_advisory"],
+      "input_schema": {
+        "type": "object",
+        "required": ["origin", "destination"],
+        "properties": {
+          "origin": { "type": "string" },
+          "destination": { "type": "string" },
+          "mode": { "type": "string", "enum": ["walk-shaded", "e-shuttle", "bike", "car"] }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["distanceKm", "co2SavedGrams", "shadeCoveragePct", "advisoryLevel"],
+        "properties": {
+          "distanceKm": { "type": "number" },
+          "co2SavedGrams": { "type": "number" },
+          "shadeCoveragePct": { "type": "number" },
+          "advisoryLevel": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "CampusAccessibilityAgent",
+      "role": "Step-Free & Sensory-Friendly Campus Navigation Specialist",
+      "is_front_agent": false,
+      "instructions": "Evaluate elevator uptime, ramp slopes (<= 1:12 ADA compliance), tactile paving, and quiet study shelter access across campus buildings via WebMCP.",
+      "capabilities": ["step-free-routing", "elevator-telemetry", "ada-slope-verification"],
+      "delegates_to": [],
+      "tools": ["query_step_free_campus_path"],
+      "input_schema": {
+        "type": "object",
+        "required": ["origin", "destination"],
+        "properties": {
+          "origin": { "type": "string" },
+          "destination": { "type": "string" },
+          "requireElevator": { "type": "boolean" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["stepFreeVerified", "maxSlopeRatio", "elevatorsOperational", "waypoints"],
+        "properties": {
+          "stepFreeVerified": { "type": "boolean" },
+          "maxSlopeRatio": { "type": "string" },
+          "elevatorsOperational": { "type": "boolean" },
+          "waypoints": { "type": "array" }
+        }
+      }
+    },
+    {
+      "id": "PeerDiscoveryBridge",
+      "role": "Cross-Origin Open Agentic Web Federation Bridge",
+      "is_front_agent": false,
+      "instructions": "Discover external Open Agentic Web sites listed in links.json or user-supplied URLs by fetching their /.well-known/agent-network.json over HTTPS/CORS with strict sly_data PII redaction.",
+      "capabilities": ["cross-origin-discovery", "manifest-verification", "federated-handoff"],
+      "delegates_to": [],
+      "tools": ["probe_peer_agent_network"],
+      "input_schema": {
+        "type": "object",
+        "required": ["peerUrl"],
+        "properties": {
+          "peerUrl": { "type": "string" },
+          "liveFetch": { "type": "boolean" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["peerId", "status", "frontAgent", "discoveredAgents"],
+        "properties": {
+          "peerId": { "type": "string" },
+          "status": { "type": "string" },
+          "frontAgent": { "type": "string" },
+          "discoveredAgents": { "type": "array" }
+        }
+      }
+    }
+  ],
+  "webmcp_tools": [
+    {
+      "name": "compute_low_carbon_route",
+      "protocol": "webmcp/0.2",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "description": "Calculates campus distance, tree-canopy shade percentage, travel minutes, and CO2 grams saved vs single-occupancy car.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["origin", "destination"],
+        "properties": {
+          "origin": { "type": "string" },
+          "destination": { "type": "string" },
+          "mode": { "type": "string", "enum": ["walk-shaded", "e-shuttle", "bike"] }
+        }
+      }
+    },
+    {
+      "name": "assess_microclimate_advisory",
+      "protocol": "webmcp/0.2",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "description": "Evaluates campus zone AQI, UV index, wet-bulb heat comfort, and recommends hydration/cooling shelters.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["zone"],
+        "properties": {
+          "zone": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "query_step_free_campus_path",
+      "protocol": "webmcp/0.2",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "description": "Returns ADA-compliant step-free path waypoints, verified elevator health, and maximum ramp grade.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["origin", "destination"],
+        "properties": {
+          "origin": { "type": "string" },
+          "destination": { "type": "string" },
+          "requireElevator": { "type": "boolean" }
+        }
+      }
+    },
+    {
+      "name": "probe_peer_agent_network",
+      "protocol": "webmcp/0.2",
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "description": "Resolves a peer Open Agentic Web manifest from links.json or live CORS HTTPS fetch while stripping sly_data.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["peerUrl"],
+        "properties": {
+          "peerUrl": { "type": "string" },
+          "liveFetch": { "type": "boolean" }
+        }
+      }
+    }
+  ]
+}

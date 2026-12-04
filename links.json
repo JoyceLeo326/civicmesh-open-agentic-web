@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "owner_network": "civicmesh-campus-climate-hub",
+  "peers": [
+    {
+      "peer_id": "metro-transit-open-agents",
+      "name": "Kunming Green Metro & Bus Open Agentic Node",
+      "manifest_url": "https://transit-demo.open-agentic-web.org/.well-known/agent-network.json",
+      "trust_tier": "civic-open-data",
+      "capabilities": ["gtfs-live-arrivals", "accessible-boarding-bay", "carbon-offset-ledger"],
+      "cached_card": {
+        "front_agent": "TransitDispatchAgent",
+        "agents": ["TransitDispatchAgent", "WheelchairBoardingAgent"],
+        "latency_ms": 42,
+        "summary": "Real-time low-floor electric bus & metro line transfer schedules connecting campus gates."
+      }
+    },
+    {
+      "peer_id": "city-air-quality-mesh",
+      "name": "Regional Microclimate & AQI Sensor Mesh",
+      "manifest_url": "https://climate-mesh.open-agentic-web.org/.well-known/agent-network.json",
+      "trust_tier": "academic-sensor-federation",
+      "capabilities": ["pm25-hyperlocal", "uv-canopy-index", "heatwave-cooling-centers"],
+      "cached_card": {
+        "front_agent": "MicroclimateOracleAgent",
+        "agents": ["MicroclimateOracleAgent", "CoolingShelterAgent"],
+        "latency_ms": 38,
+        "summary": "Hyperlocal PM2.5, UV index, and shaded cooling center occupancy feeds updated every 5 minutes."
+      }
+    },
+    {
+      "peer_id": "nanda-campus-commons",
+      "name": "MIT NANDA Federated Academic Commons Directory",
+      "manifest_url": "https://directory.nanda-agentic.org/.well-known/agent-network.json",
+      "trust_tier": "federated-registry",
+      "capabilities": ["peer-discovery", "capability-search", "manifest-signature-check"],
+      "cached_card": {
+        "front_agent": "CommonsDirectoryAgent",
+        "agents": ["CommonsDirectoryAgent", "SchemaVerifierAgent"],
+        "latency_ms": 51,
+        "summary": "Decentralized resolver indexing verified public university agent-network.json endpoints."
+      }
+    }
+  ]
+}
