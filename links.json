@@ -1,44 +1,66 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "owner_network": "civicmesh-campus-climate-hub",
+  "provenance_notice": "Live HTTPS peers are fetched directly over CORS and validated at runtime; illustrative peers below are clearly labeled offline reference fixtures and are NOT verified live municipal feeds.",
   "peers": [
     {
+      "peer_id": "civicmesh-public-self-peer",
+      "name": "CivicMesh Published Static Manifest (Live HTTPS/CORS Verification Target)",
+      "manifest_url": "https://joyceleo326.github.io/civicmesh-open-agentic-web/.well-known/agent-network.json",
+      "peer_mode": "live_https_cors",
+      "verified_live_endpoint": true,
+      "trust_tier": "live-public-https",
+      "capabilities": ["live-cors-discovery", "manifest-self-verification", "webmcp-0.2"],
+      "cached_card": {
+        "front_agent": "TriageOrchestrator",
+        "agents": ["TriageOrchestrator", "ClimateRouteAgent", "CampusAccessibilityAgent", "PeerDiscoveryBridge"],
+        "latency_ms": 0,
+        "summary": "[Offline fallback if network unavailable] Published GitHub Pages project-path manifest for live HTTPS/CORS discovery testing."
+      }
+    },
+    {
       "peer_id": "metro-transit-open-agents",
-      "name": "Kunming Green Metro & Bus Open Agentic Node",
+      "name": "Illustrative Transit Peer Fixture (Offline Demo Card)",
       "manifest_url": "https://transit-demo.open-agentic-web.org/.well-known/agent-network.json",
-      "trust_tier": "civic-open-data",
-      "capabilities": ["gtfs-live-arrivals", "accessible-boarding-bay", "carbon-offset-ledger"],
+      "peer_mode": "illustrative_offline_fixture",
+      "verified_live_endpoint": false,
+      "trust_tier": "illustrative-fixture",
+      "capabilities": ["gtfs-schema-example", "accessible-boarding-fixture", "carbon-offset-example"],
       "cached_card": {
         "front_agent": "TransitDispatchAgent",
         "agents": ["TransitDispatchAgent", "WheelchairBoardingAgent"],
         "latency_ms": 42,
-        "summary": "Real-time low-floor electric bus & metro line transfer schedules connecting campus gates."
+        "summary": "[Illustrative Fixture — Not Live City Data] Reference peer card demonstrating federated transit handoff schema when an external transit node publishes agent-network.json."
       }
     },
     {
       "peer_id": "city-air-quality-mesh",
-      "name": "Regional Microclimate & AQI Sensor Mesh",
+      "name": "Illustrative Microclimate Sensor Fixture (Offline Demo Card)",
       "manifest_url": "https://climate-mesh.open-agentic-web.org/.well-known/agent-network.json",
-      "trust_tier": "academic-sensor-federation",
-      "capabilities": ["pm25-hyperlocal", "uv-canopy-index", "heatwave-cooling-centers"],
+      "peer_mode": "illustrative_offline_fixture",
+      "verified_live_endpoint": false,
+      "trust_tier": "illustrative-fixture",
+      "capabilities": ["pm25-schema-example", "uv-canopy-fixture", "cooling-shelter-example"],
       "cached_card": {
         "front_agent": "MicroclimateOracleAgent",
         "agents": ["MicroclimateOracleAgent", "CoolingShelterAgent"],
         "latency_ms": 38,
-        "summary": "Hyperlocal PM2.5, UV index, and shaded cooling center occupancy feeds updated every 5 minutes."
+        "summary": "[Illustrative Fixture — Not Live Sensor Data] Reference microclimate peer schema for offline demonstration; replace manifest_url with a live CORS sensor endpoint in production."
       }
     },
     {
       "peer_id": "nanda-campus-commons",
-      "name": "MIT NANDA Federated Academic Commons Directory",
+      "name": "Illustrative Academic Commons Directory Fixture (Offline Demo Card)",
       "manifest_url": "https://directory.nanda-agentic.org/.well-known/agent-network.json",
-      "trust_tier": "federated-registry",
-      "capabilities": ["peer-discovery", "capability-search", "manifest-signature-check"],
+      "peer_mode": "illustrative_offline_fixture",
+      "verified_live_endpoint": false,
+      "trust_tier": "illustrative-fixture",
+      "capabilities": ["peer-discovery-schema", "capability-search-example", "manifest-validation"],
       "cached_card": {
         "front_agent": "CommonsDirectoryAgent",
         "agents": ["CommonsDirectoryAgent", "SchemaVerifierAgent"],
         "latency_ms": 51,
-        "summary": "Decentralized resolver indexing verified public university agent-network.json endpoints."
+        "summary": "[Illustrative Fixture — Not Live Directory] Example federated registry card demonstrating cross-origin discovery contract."
       }
     }
   ]

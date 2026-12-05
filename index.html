@@ -43,7 +43,10 @@
       <article class="card">
         <div class="card-head">
           <h2 class="card-title">Cooperative Multi-Agent Mission Console (Front Agent: TriageOrchestrator)</h2>
-          <span class="pill pill-teal">Zero Proprietary Backend</span>
+          <span class="pill pill-teal">Zero Backend · Illustrative Campus Fixtures</span>
+        </div>
+        <div style="margin:0 0 12px; padding:8px 11px; border-radius:8px; background:#FFF8E6; border:1px solid #F2D28B; color:#7A4D00; font-size:12px; line-height:1.45;">
+          <strong>Transparency Notice:</strong> Local campus mobility, microclimate, and accessibility datasets are <strong>illustrative reference fixtures</strong> for reproducible zero-backend testing—not verified live city sensor feeds. Use the <strong>Peer Discovery</strong> tab to run real live HTTPS/CORS manifest probes against any public <code>agent-network.json</code> URL.
         </div>
 
         <div class="form-grid">
@@ -129,14 +132,17 @@
         <div class="tabs" role="tablist">
           <button class="tab active" data-tab="spec" id="tabBtnSpec" type="button">Spec Validator</button>
           <button class="tab" data-tab="webmcp" id="tabBtnWebmcp" type="button">WebMCP Tools (4)</button>
-          <button class="tab" data-tab="peers" id="tabBtnPeers" type="button">Peer Discovery (3)</button>
+          <button class="tab" data-tab="peers" id="tabBtnPeers" type="button">Peer Discovery (4)</button>
         </div>
 
         <!-- Tab 1: Spec Validator -->
         <div class="tab-panel active" id="panel-spec">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <span class="mono" style="font-weight:700; color:#075951;">GET /agent-network.json &amp; /.well-known/agent-network.json</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+            <span class="mono" style="font-weight:700; color:#075951; font-size:12px;">GET ./agent-network.json &amp; ./.well-known/agent-network.json</span>
             <button class="btn btn-soft" id="revalidateBtn" type="button">Re-Validate Spec</button>
+          </div>
+          <div style="font-size:11.5px; color:#506864; margin-bottom:8px;">
+            Note: Project-path hosting (e.g. GitHub Pages <code>/civicmesh-open-agentic-web/</code>) serves relative subpath manifests; deploy to an apex/subdomain root if an external crawler mandates domain-root <code>/.well-known/agent-network.json</code>.
           </div>
           <div id="validatorBanner" style="font-size:12.5px; font-weight:700; margin-bottom:10px; color:#066341;"></div>
           <div class="code-view" id="specJsonView">Loading agent-network.json...</div>
@@ -145,16 +151,23 @@
         <!-- Tab 2: WebMCP Tools -->
         <div class="tab-panel" id="panel-webmcp">
           <p style="margin:0 0 10px; font-size:12.5px; color:#3A524E;">
-            Browser-native tools registered via <span class="mono">webmcp/0.2</span> (<span class="mono">navigator.modelContext</span> bridge). Invoke any tool directly below:
+            Browser-native tools registered via <span class="mono">webmcp/0.2</span> (<span class="mono">navigator.modelContext</span> bridge). Local tools run on illustrative campus fixtures; invoke any tool directly below:
           </p>
           <div id="webmcpToolList"></div>
         </div>
 
         <!-- Tab 3: Cross-Origin Peer Discovery -->
         <div class="tab-panel" id="panel-peers">
-          <p style="margin:0 0 10px; font-size:12.5px; color:#3A524E;">
-            Federated peer agent networks declared in <span class="mono">/links.json</span>. Probe any peer card with automatic <span class="mono">sly_data</span> redaction:
+          <p style="margin:0 0 8px; font-size:12.5px; color:#3A524E;">
+            Declared peers in <span class="mono">./links.json</span> distinguish <strong>Live HTTPS/CORS Peers</strong> from <strong>Illustrative Offline Fixtures</strong>. You can also live-probe any public HTTPS <code>agent-network.json</code> URL below:
           </p>
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <input id="customPeerUrlInput" type="url" style="flex:1; border:1px solid #BFD4D0; border-radius:7px; padding:7px 10px; font-size:12px;"
+              value="https://joyceleo326.github.io/civicmesh-open-agentic-web/.well-known/agent-network.json"
+              aria-label="Custom public agent-network.json URL">
+            <button class="btn btn-primary" id="probeCustomPeerBtn" type="button">Live CORS Probe</button>
+          </div>
+          <div class="tool-out" id="customPeerOut" style="margin-bottom:10px;"></div>
           <div id="peerList"></div>
         </div>
       </article>
@@ -298,31 +311,49 @@
 
     function renderPeerList() {
       const container = document.getElementById("peerList");
-      container.innerHTML = (loadedLinks.peers || []).map((p, idx) => `
+      container.innerHTML = (loadedLinks.peers || []).map((p, idx) => {
+        const isLiveTarget = Boolean(p.verified_live_endpoint);
+        const modeLabel = isLiveTarget ? "LIVE HTTPS/CORS TARGET" : "ILLUSTRATIVE FIXTURE";
+        const modeClass = isLiveTarget ? "pill pill-green" : "pill pill-amber";
+        const btnLabel = isLiveTarget ? "Live CORS Fetch" : "Inspect Fixture";
+        return `
         <div class="peer-card">
           <div class="tool-head">
             <strong>${escapeHtml(p.name)}</strong>
-            <button class="btn btn-indigo" type="button" data-probe-peer="${escapeHtml(p.peer_id)}" data-peer-out="peer-out-${idx}">Probe Peer</button>
+            <button class="btn ${isLiveTarget ? "btn-primary" : "btn-indigo"}" type="button" data-probe-peer="${escapeHtml(p.peer_id)}" data-live-fetch="${isLiveTarget ? "true" : "false"}" data-peer-out="peer-out-${idx}">${btnLabel}</button>
           </div>
-          <div class="mono" style="color:#607A75; margin-top:3px;">${escapeHtml(p.manifest_url)}</div>
+          <div class="mono" style="color:#607A75; margin-top:3px; word-break:break-all;">${escapeHtml(p.manifest_url)}</div>
           <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="${modeClass}">${modeLabel}</span>
             <span class="pill pill-indigo">${escapeHtml(p.trust_tier)}</span>
             ${(p.capabilities || []).map(c => `<span class="pill pill-teal">${escapeHtml(c)}</span>`).join("")}
           </div>
           <div class="tool-out" id="peer-out-${idx}"></div>
         </div>
-      `).join("");
+      `;
+      }).join("");
 
       container.querySelectorAll("[data-probe-peer]").forEach(btn => {
         btn.addEventListener("click", async () => {
           const peerId = btn.getAttribute("data-probe-peer");
+          const liveFetch = btn.getAttribute("data-live-fetch") === "true";
           const outEl = document.getElementById(btn.getAttribute("data-peer-out"));
-          const res = await runtime.webmcp.invoke("probe_peer_agent_network", { peerUrl: peerId, liveFetch: false });
+          const res = await runtime.webmcp.invoke("probe_peer_agent_network", { peerUrl: peerId, liveFetch });
           outEl.textContent = JSON.stringify(res.result, null, 2);
           outEl.classList.add("visible");
         });
       });
     }
+
+    document.getElementById("probeCustomPeerBtn").addEventListener("click", async () => {
+      if (!runtime) return;
+      const url = document.getElementById("customPeerUrlInput").value.trim();
+      const outEl = document.getElementById("customPeerOut");
+      outEl.textContent = "Probing live HTTPS/CORS manifest...";
+      outEl.classList.add("visible");
+      const res = await runtime.webmcp.invoke("probe_peer_agent_network", { peerUrl: url, liveFetch: true });
+      outEl.textContent = JSON.stringify(res.result, null, 2);
+    });
 
     async function runCurrentMission() {
       if (!runtime) return;

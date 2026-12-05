@@ -13,8 +13,12 @@
  *     seamless zero-key deterministic local engine fallback
  */
 
-// Campus Mobility & Microclimate Open Dataset (deterministic civic graph)
+// Campus Mobility & Microclimate Illustrative Reference Fixture (NOT verified live municipal telemetry)
+export const DATASET_PROVENANCE = "ILLUSTRATIVE_REFERENCE_FIXTURE";
+
 export const CAMPUS_GRAPH = {
+  provenance: DATASET_PROVENANCE,
+  liveTelemetryConnected: false,
   nodes: {
     "North Gate": { zone: "North Plaza", elevationM: 1892, hasCoolingShelter: true, elevatorStatus: "OPERATIONAL" },
     "Engineering Lab": { zone: "West Academic", elevationM: 1898, hasCoolingShelter: true, elevatorStatus: "OPERATIONAL" },
@@ -219,13 +223,14 @@ export class WebMcpRegistry {
         etaMinutes,
         shadeCoveragePct: route.shadeCoveragePct,
         co2SavedGrams,
-        advisoryLevel: route.shadeCoveragePct >= 75 ? "HIGH_SHADE_COMFORT" : "STANDARD_SHADE"
+        advisoryLevel: route.shadeCoveragePct >= 75 ? "HIGH_SHADE_COMFORT" : "STANDARD_SHADE",
+        dataProvenance: DATASET_PROVENANCE
       };
     });
 
     this.handlers.set("assess_microclimate_advisory", async ({ zone = "Core Green" }) => {
       const data = CAMPUS_GRAPH.microclimate[zone] || CAMPUS_GRAPH.microclimate["Core Green"];
-      return { zone, ...data };
+      return { zone, ...data, dataProvenance: DATASET_PROVENANCE };
     });
 
     this.handlers.set("query_step_free_campus_path", async ({ origin = "North Gate", destination = "Engineering Lab", requireElevator = true }) => {
@@ -234,10 +239,10 @@ export class WebMcpRegistry {
       const destNode = CAMPUS_GRAPH.nodes[destination];
       const elevatorAlert =
         originNode?.elevatorStatus !== "OPERATIONAL" && originNode?.elevatorStatus
-          ? `Notice at ${origin}: ${originNode.elevatorStatus} (use South Courtyard Ramp)`
+          ? `Illustrative fixture note at ${origin}: ${originNode.elevatorStatus} (use South Courtyard Ramp)`
           : destNode?.elevatorStatus !== "OPERATIONAL" && destNode?.elevatorStatus
-            ? `Notice at ${destination}: ${destNode.elevatorStatus}`
-            : "All lifts along route verified OPERATIONAL.";
+            ? `Illustrative fixture note at ${destination}: ${destNode.elevatorStatus}`
+            : "Illustrative campus fixture: lifts marked OPERATIONAL (not live building telemetry).";
       return {
         origin,
         destination,
@@ -247,7 +252,8 @@ export class WebMcpRegistry {
         maxSlopeRatio: route.maxSlopeRatio,
         elevatorsOperational: route.elevatorsOperational,
         elevatorAlert,
-        waypoints: route.stepFreeWaypoints
+        waypoints: route.stepFreeWaypoints,
+        dataProvenance: DATASET_PROVENANCE
       };
     });
 
@@ -256,24 +262,34 @@ export class WebMcpRegistry {
       const matched = (this.peerLinks.peers || []).find(
         (p) => p.manifest_url === target || p.peer_id === target
       );
-      if (liveFetch && typeof fetch === "function" && /^https?:\/\//i.test(target)) {
+      const fetchTarget = /^https?:\/\//i.test(target)
+        ? target
+        : matched?.manifest_url || "";
+      const shouldFetch = Boolean(liveFetch) && typeof fetch === "function" && /^https?:\/\//i.test(fetchTarget);
+
+      if (shouldFetch) {
         try {
           const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 2500);
-          const resp = await fetch(target, { headers: { Accept: "application/json" }, signal: ctrl.signal });
+          const timer = setTimeout(() => ctrl.abort(), 3000);
+          const resp = await fetch(fetchTarget, { headers: { Accept: "application/json" }, signal: ctrl.signal });
           clearTimeout(timer);
           if (resp.ok) {
             const json = await resp.json();
+            const validation = validateAgentNetworkSpec(json);
             return {
-              peerId: json.network_id || target,
-              status: "LIVE_DISCOVERED_CORS",
+              peerId: json.network_id || matched?.peer_id || fetchTarget,
+              manifestUrl: fetchTarget,
+              status: "LIVE_HTTP_200_DISCOVERED",
+              isLiveVerified: true,
+              dataSource: "live_https_cors",
+              specValid: validation.valid,
               frontAgent: json.front_agent || "unknown",
               discoveredAgents: (json.agents || []).map((a) => a.id),
-              summary: json.description || "Live Open Agentic Web peer discovered."
+              summary: json.description || "Live Open Agentic Web manifest discovered via HTTPS/CORS."
             };
           }
         } catch {
-          // Graceful fallback to cached peer card when offline or CORS-blocked
+          // Explicit fallback to clearly labeled illustrative cached card when offline or CORS-blocked
         }
       }
       if (matched) {
@@ -282,7 +298,9 @@ export class WebMcpRegistry {
           name: matched.name,
           manifestUrl: matched.manifest_url,
           trustTier: matched.trust_tier,
-          status: "VERIFIED_FEDERATED_CARD",
+          status: "ILLUSTRATIVE_CACHED_FIXTURE",
+          isLiveVerified: false,
+          dataSource: "illustrative_offline_fixture",
           frontAgent: matched.cached_card.front_agent,
           discoveredAgents: matched.cached_card.agents,
           latencyMs: matched.cached_card.latency_ms,
@@ -291,10 +309,13 @@ export class WebMcpRegistry {
       }
       return {
         peerId: target || "unknown",
-        status: "UNREACHABLE_OFFLINE",
+        manifestUrl: fetchTarget || null,
+        status: "UNREACHABLE_OR_CORS_BLOCKED",
+        isLiveVerified: false,
+        dataSource: "none",
         frontAgent: null,
         discoveredAgents: [],
-        summary: "Peer endpoint unreachable in offline mode and not listed in links.json."
+        summary: "Peer endpoint could not be reached via live HTTPS/CORS and is not declared in links.json."
       };
     });
   }
@@ -542,23 +563,24 @@ export class CivicMeshRuntime {
     const r = results.climate.route;
     const mc = results.climate.microclimate;
     const recommendations = [
-      `Low-Carbon Route (${origin} -> ${destination}): ${r.distanceKm} km via ${r.mode} (~${r.etaMinutes} min), ${r.shadeCoveragePct}% tree canopy shade, saving ${r.co2SavedGrams}g CO2 vs rideshare.`,
-      `Microclimate (${mc.zone}): AQI ${mc.aqi} (PM2.5 ${mc.pm25}), ${mc.tempC}°C, UV ${mc.uvIndex}. Nearest cooling shelter: ${mc.shelter}.`
+      `[Illustrative Campus Fixture] Low-Carbon Route (${origin} -> ${destination}): ${r.distanceKm} km via ${r.mode} (~${r.etaMinutes} min), ${r.shadeCoveragePct}% shade, est. ${r.co2SavedGrams}g CO2 saved vs rideshare.`,
+      `[Illustrative Campus Fixture] Microclimate (${mc.zone}): AQI ${mc.aqi} (PM2.5 ${mc.pm25}), ${mc.tempC}°C, UV ${mc.uvIndex}. Sample cooling shelter: ${mc.shelter}.`
     ];
     if (results.accessibility) {
       recommendations.push(
-        `Accessibility Verified: Step-free ADA corridor (max grade ${results.accessibility.maxSlopeRatio}) via ${results.accessibility.waypoints.join(" -> ")}.`
+        `[Illustrative Campus Fixture] ADA Step-Free Corridor (max grade ${results.accessibility.maxSlopeRatio}) via ${results.accessibility.waypoints.join(" -> ")}.`
       );
     }
     if (results.peer) {
+      const peerTag = results.peer.isLiveVerified ? "[LIVE HTTPS/CORS PEER]" : "[ILLUSTRATIVE CACHED FIXTURE]";
       recommendations.push(
-        `Federated Peer (${results.peer.peerId}): ${results.peer.summary}`
+        `${peerTag} Peer (${results.peer.peerId} · ${results.peer.status}): ${results.peer.summary}`
       );
     }
 
     const summary =
       llmNarrative ||
-      `CivicMesh coordinated ${trace.length - 1} specialist agent(s) for "${origin} -> ${destination}" (${mobilityProfile}): saves ${r.co2SavedGrams}g CO2 with ${r.shadeCoveragePct}% shade, AQI ${mc.aqi}, and verified ADA accessibility.`;
+      `CivicMesh coordinated ${trace.length - 1} specialist agent(s) on illustrative campus fixtures for "${origin} -> ${destination}" (${mobilityProfile}): est. ${r.co2SavedGrams}g CO2 saved, ${r.shadeCoveragePct}% shade, fixture AQI ${mc.aqi}, ADA grade ${results.accessibility ? results.accessibility.maxSlopeRatio : "N/A"}.`;
 
     trace.push({
       step: trace.length + 1,

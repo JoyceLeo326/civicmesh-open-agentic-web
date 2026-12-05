@@ -11,11 +11,18 @@
     "email": "jrleo326@gmail.com"
   },
   "discovery": {
-    "canonical_manifest": "/agent-network.json",
-    "well_known_mirror": "/.well-known/agent-network.json",
-    "peer_links": "/links.json",
+    "canonical_manifest": "./agent-network.json",
+    "well_known_mirror": "./.well-known/agent-network.json",
+    "peer_links": "./links.json",
+    "hosted_project_url": "https://joyceleo326.github.io/civicmesh-open-agentic-web/",
+    "root_well_known_note": "Project-path GitHub Pages serves manifests under /civicmesh-open-agentic-web/.well-known/agent-network.json; host at an apex or subdomain root (e.g. Cloudflare Pages / Vercel / custom domain) when an external crawler requires domain-root /.well-known/agent-network.json.",
     "cors_policy": "Access-Control-Allow-Origin: *",
     "protocols": ["open-agentic-web/1.0", "webmcp/0.2", "nanda-peer-card/1.0"]
+  },
+  "data_provenance": {
+    "campus_dataset_mode": "illustrative_deterministic_fixture",
+    "live_municipal_telemetry_connected": false,
+    "note": "Bundled campus mobility, microclimate, accessibility schedules, and offline peer cards are illustrative reference fixtures for reproducible zero-backend evaluation—not verified live city telemetry feeds."
   },
   "execution_model": {
     "runtime": "browser-native-esm",
