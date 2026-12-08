@@ -1,9 +1,7 @@
 # CivicMesh Open-Agentic Campus & Climate Hub
 
-> **Open Agentic Web Challenge** (Cognizant AI Lab × MIT Media Lab NANDA × Mozilla × AWS)  
-> **Official Portal**: https://cognizant-agenticweb.devpost.com/  
 > **Live Static Demo (GitHub Pages Project Path)**: https://joyceleo326.github.io/civicmesh-open-agentic-web/  
-> Builder: **Jiarui Liu** (`jrleo326@gmail.com`) | Kunming University of Science and Technology
+> Builder: **Jiarui Liu** (`jrleo326@gmail.com`) | Research Assistant, Peking University
 
 100% static, browser-native Open Agentic Web site (HTML + CSS + ES Module JS + JSON, **zero proprietary backend**, **zero external CDNs**).
 
